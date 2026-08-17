@@ -1,0 +1,11 @@
+# Normalize line endings to LF in the repository for all text files.
+# This prevents the LF/CRLF warning on Windows and ensures consistency
+# across Windows, Mac, and Linux.
+* text=auto eol=lf
+
+# Explicitly mark binary files so git never touches their line endings
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.zip binary

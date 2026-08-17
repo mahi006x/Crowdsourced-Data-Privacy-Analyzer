@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Analyzer</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+
+  <!-- ─── Header ─────────────────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-left">
+      <span class="logo-icon">🔒</span>
+      <span class="logo-text">Privacy Analyzer</span>
+    </div>
+    <div id="user-badge" class="user-badge hidden"></div>
+  </header>
+
+  <!-- ─── Website Info ───────────────────────────────────────────────────── -->
+  <section class="site-info">
+    <div id="site-domain" class="site-domain">Loading...</div>
+    <div id="analysis-age" class="analysis-age"></div>
+  </section>
+
+  <!-- ─── Risk Score Display ─────────────────────────────────────────────── -->
+  <section id="score-section" class="score-section">
+    <div class="score-ring-container">
+      <svg class="score-ring" viewBox="0 0 80 80">
+        <circle class="ring-bg" cx="40" cy="40" r="34" />
+        <circle id="ring-fill" class="ring-fill" cx="40" cy="40" r="34"
+                stroke-dasharray="213.6" stroke-dashoffset="213.6" />
+      </svg>
+      <div class="score-center">
+        <div id="privacy-score" class="score-number">--</div>
+        <div class="score-label">/ 100</div>
+      </div>
+    </div>
+    <div class="score-meta">
+      <div id="risk-level-badge" class="risk-badge">Analyzing...</div>
+      <div class="score-disclaimer">
+        Risk assessment based on available technical and community signals.
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Tabs ───────────────────────────────────────────────────────────── -->
+  <div class="tab-bar" role="tablist">
+    <button class="tab-btn active" data-tab="signals" role="tab">Signals</button>
+    <button class="tab-btn" data-tab="community" role="tab">Community</button>
+    <button class="tab-btn" data-tab="review" role="tab">Review</button>
+  </div>
+
+  <!-- ─── Tab: Signals ──────────────────────────────────────────────────── -->
+  <section id="tab-signals" class="tab-panel active">
+    <div id="critical-signals" class="signal-group hidden">
+      <div class="signal-group-header critical">🚨 Critical</div>
+      <ul id="critical-list" class="signal-list"></ul>
+    </div>
+    <div id="warning-signals" class="signal-group hidden">
+      <div class="signal-group-header warning">⚠️ Warnings</div>
+      <ul id="warning-list" class="signal-list"></ul>
+    </div>
+    <div id="positive-signals" class="signal-group hidden">
+      <div class="signal-group-header positive">✅ Positive</div>
+      <ul id="positive-list" class="signal-list"></ul>
+    </div>
+    <div id="no-data-signals" class="empty-state">
+      <p>Analyzing this website...</p>
+      <p class="hint">Visit a website to see its privacy analysis.</p>
+    </div>
+  </section>
+
+  <!-- ─── Tab: Community ────────────────────────────────────────────────── -->
+  <section id="tab-community" class="tab-panel hidden">
+    <div class="community-stats">
+      <div class="stat-card">
+        <div id="community-rating" class="stat-value">--</div>
+        <div class="stat-label">Community Rating</div>
+        <div id="star-display" class="star-display"></div>
+      </div>
+      <div class="stat-card">
+        <div id="total-reviews" class="stat-value">--</div>
+        <div class="stat-label">Reviews</div>
+      </div>
+      <div class="stat-card">
+        <div id="total-reports" class="stat-value">--</div>
+        <div class="stat-label">Reports</div>
+      </div>
+    </div>
+
+    <div id="reviews-container" class="reviews-container">
+      <div class="empty-state"><p>No reviews yet.</p></div>
+    </div>
+
+    <button id="report-btn" class="btn btn-outline btn-sm" style="margin-top:8px;">
+      🚩 Report This Site
+    </button>
+  </section>
+
+  <!-- ─── Tab: Review ───────────────────────────────────────────────────── -->
+  <section id="tab-review" class="tab-panel hidden">
+
+    <!-- Auth gate — shown when user is not logged in -->
+    <div id="auth-gate" class="auth-gate">
+      <p>Log in to submit a review or report.</p>
+      <div class="auth-toggle-bar">
+        <button class="auth-tab-btn active" data-auth="login">Login</button>
+        <button class="auth-tab-btn" data-auth="register">Register</button>
+      </div>
+
+      <form id="auth-form" class="auth-form">
+        <div id="register-name-field" class="form-group hidden">
+          <label for="reg-name">Name</label>
+          <input type="text" id="reg-name" placeholder="Your name" autocomplete="name" />
+        </div>
+        <div class="form-group">
+          <label for="auth-email">Email</label>
+          <input type="email" id="auth-email" placeholder="you@example.com" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="auth-password">Password</label>
+          <input type="password" id="auth-password" placeholder="Password" autocomplete="current-password" />
+        </div>
+        <div id="auth-error" class="error-msg hidden"></div>
+        <button type="submit" id="auth-submit" class="btn btn-primary w-full">Log In</button>
+      </form>
+    </div>
+
+    <!-- Review form — shown when logged in -->
+    <div id="review-form-panel" class="hidden">
+      <div id="existing-review-notice" class="notice hidden">
+        You've already reviewed this site. You can update your review below.
+      </div>
+      <div class="form-group">
+        <label>Your Rating</label>
+        <div class="star-rating" id="star-input" role="group" aria-label="Rating">
+          <span class="star" data-value="1" role="radio" aria-label="1 star" tabindex="0">★</span>
+          <span class="star" data-value="2" role="radio" aria-label="2 stars" tabindex="0">★</span>
+          <span class="star" data-value="3" role="radio" aria-label="3 stars" tabindex="0">★</span>
+          <span class="star" data-value="4" role="radio" aria-label="4 stars" tabindex="0">★</span>
+          <span class="star" data-value="5" role="radio" aria-label="5 stars" tabindex="0">★</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="review-title">Title <span class="optional">(optional)</span></label>
+        <input type="text" id="review-title" placeholder="Brief title" maxlength="100" />
+      </div>
+      <div class="form-group">
+        <label for="review-comment">Review <span class="char-count" id="comment-count">0/1000</span></label>
+        <textarea id="review-comment" placeholder="Describe your experience with this site..." rows="4" maxlength="1000"></textarea>
+      </div>
+      <div id="review-error" class="error-msg hidden"></div>
+      <div class="btn-row">
+        <button id="submit-review-btn" class="btn btn-primary">Submit Review</button>
+        <button id="logout-btn" class="btn btn-ghost">Logout</button>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ─── Report Modal ───────────────────────────────────────────────────── -->
+  <div id="report-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Report website">
+    <div class="modal-box">
+      <h3>Report This Website</h3>
+      <div class="form-group">
+        <label for="report-reason">Reason</label>
+        <select id="report-reason">
+          <option value="">-- Select a reason --</option>
+          <option value="PHISHING">Phishing</option>
+          <option value="SCAM">Scam</option>
+          <option value="MALWARE">Malware</option>
+          <option value="FAKE_WEBSITE">Fake Website</option>
+          <option value="SUSPICIOUS_LOGIN">Suspicious Login Page</option>
+          <option value="PRIVACY_VIOLATION">Privacy Violation</option>
+          <option value="EXCESSIVE_TRACKING">Excessive Tracking</option>
+          <option value="OTHER">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="report-description">Description <span class="optional">(optional)</span></label>
+        <textarea id="report-description" placeholder="Additional details..." rows="3" maxlength="500"></textarea>
+      </div>
+      <div id="report-error" class="error-msg hidden"></div>
+      <div class="btn-row">
+        <button id="submit-report-btn" class="btn btn-danger">Submit Report</button>
+        <button id="cancel-report-btn" class="btn btn-ghost">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../extension-config.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

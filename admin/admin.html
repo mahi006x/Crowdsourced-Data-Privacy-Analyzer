@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel — Privacy Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+
+  <!-- ─── Login Screen ──────────────────────────────────────────────────────── -->
+  <div id="login-screen" class="login-screen">
+    <div class="login-box">
+      <div class="login-logo">🔒</div>
+      <h1>Admin Panel</h1>
+      <p class="login-subtitle">Privacy Analyzer — Administrator Access</p>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="admin-email">Email</label>
+          <input type="email" id="admin-email" placeholder="admin@example.com" required autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="admin-password">Password</label>
+          <input type="password" id="admin-password" placeholder="Password" required autocomplete="current-password" />
+        </div>
+        <div id="login-error" class="error-msg hidden"></div>
+        <button type="submit" id="login-btn" class="btn btn-primary w-full">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ─── Main Dashboard ────────────────────────────────────────────────────── -->
+  <div id="dashboard" class="hidden">
+
+    <!-- Sidebar -->
+    <nav class="sidebar">
+      <div class="sidebar-brand">
+        <span class="brand-icon">🔒</span>
+        <span class="brand-text">Privacy Analyzer</span>
+      </div>
+      <ul class="sidebar-nav">
+        <li><button class="nav-btn active" data-section="overview">📊 Overview</button></li>
+        <li><button class="nav-btn" data-section="reports">🚩 Reports</button></li>
+        <li><button class="nav-btn" data-section="reviews">⭐ Reviews</button></li>
+        <li><button class="nav-btn" data-section="websites">🌐 Websites</button></li>
+        <li><button class="nav-btn" data-section="insights">📈 Insights</button></li>
+      </ul>
+      <div class="sidebar-footer">
+        <div id="admin-name" class="admin-name"></div>
+        <button id="admin-logout" class="btn-link">Logout</button>
+      </div>
+    </nav>
+
+    <!-- Content Area -->
+    <main class="main-content">
+
+      <!-- ── Overview Section ──────────────────────────────────────────────── -->
+      <section id="section-overview" class="section active">
+        <h2 class="section-title">Dashboard Overview</h2>
+        <div class="stats-grid" id="stats-grid">
+          <div class="stat-card"><div class="stat-value" id="stat-users">--</div><div class="stat-label">Total Users</div></div>
+          <div class="stat-card"><div class="stat-value" id="stat-websites">--</div><div class="stat-label">Websites Tracked</div></div>
+          <div class="stat-card"><div class="stat-value" id="stat-reviews">--</div><div class="stat-label">Active Reviews</div></div>
+          <div class="stat-card"><div class="stat-value" id="stat-reports">--</div><div class="stat-label">Pending Reports</div></div>
+          <div class="stat-card danger"><div class="stat-value" id="stat-blacklisted">--</div><div class="stat-label">Blacklisted Sites</div></div>
+          <div class="stat-card warning"><div class="stat-value" id="stat-highrisk">--</div><div class="stat-label">High-Risk Sites</div></div>
+        </div>
+      </section>
+
+      <!-- ── Reports Section ───────────────────────────────────────────────── -->
+      <section id="section-reports" class="section hidden">
+        <div class="section-header">
+          <h2 class="section-title">User Reports</h2>
+          <div class="filter-bar">
+            <select id="report-status-filter" class="filter-select">
+              <option value="">All Statuses</option>
+              <option value="PENDING">Pending</option>
+              <option value="REVIEWED">Reviewed</option>
+              <option value="RESOLVED">Resolved</option>
+              <option value="REJECTED">Rejected</option>
+            </select>
+            <select id="report-severity-filter" class="filter-select">
+              <option value="">All Severities</option>
+              <option value="CRITICAL">Critical</option>
+              <option value="HIGH">High</option>
+              <option value="MEDIUM">Medium</option>
+              <option value="LOW">Low</option>
+            </select>
+            <button id="refresh-reports" class="btn btn-sm btn-outline">↺ Refresh</button>
+          </div>
+        </div>
+        <div id="reports-table-container">
+          <table class="data-table" id="reports-table">
+            <thead>
+              <tr>
+                <th>Site</th>
+                <th>Reason</th>
+                <th>Severity</th>
+                <th>Status</th>
+                <th>Reporter</th>
+                <th>Date</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="reports-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ── Reviews Section ───────────────────────────────────────────────── -->
+      <section id="section-reviews" class="section hidden">
+        <div class="section-header">
+          <h2 class="section-title">User Reviews</h2>
+          <button id="refresh-reviews" class="btn btn-sm btn-outline">↺ Refresh</button>
+        </div>
+        <table class="data-table" id="reviews-table">
+          <thead>
+            <tr>
+              <th>Site</th>
+              <th>Rating</th>
+              <th>Comment</th>
+              <th>Author</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="reviews-tbody"></tbody>
+        </table>
+      </section>
+
+      <!-- ── Websites Section ──────────────────────────────────────────────── -->
+      <section id="section-websites" class="section hidden">
+        <div class="section-header">
+          <h2 class="section-title">Websites</h2>
+          <div class="filter-bar">
+            <select id="website-risk-filter" class="filter-select">
+              <option value="">All Risk Levels</option>
+              <option value="CRITICAL">Critical</option>
+              <option value="HIGH">High</option>
+              <option value="MODERATE">Moderate</option>
+              <option value="LOW">Low</option>
+            </select>
+            <select id="website-bl-filter" class="filter-select">
+              <option value="">All Status</option>
+              <option value="true">Blacklisted Only</option>
+              <option value="false">Not Blacklisted</option>
+            </select>
+            <button id="refresh-websites" class="btn btn-sm btn-outline">↺ Refresh</button>
+          </div>
+        </div>
+        <table class="data-table" id="websites-table">
+          <thead>
+            <tr>
+              <th>Domain</th>
+              <th>Privacy Score</th>
+              <th>Risk Level</th>
+              <th>Reviews</th>
+              <th>Reports</th>
+              <th>Blacklisted</th>
+              <th>Risky</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="websites-tbody"></tbody>
+        </table>
+      </section>
+
+      <!-- ── Insights Section ──────────────────────────────────────────────── -->
+      <section id="section-insights" class="section hidden">
+        <h2 class="section-title">Analytics Insights</h2>
+        <div class="insights-grid">
+          <div class="insight-panel">
+            <h3>Most Reported Sites</h3>
+            <ul id="top-reported-list" class="insight-list"></ul>
+          </div>
+          <div class="insight-panel">
+            <h3>Highest Risk Sites</h3>
+            <ul id="highest-risk-list" class="insight-list"></ul>
+          </div>
+          <div class="insight-panel">
+            <h3>Risk Distribution</h3>
+            <div id="risk-distribution" class="risk-dist"></div>
+          </div>
+          <div class="insight-panel">
+            <h3>Pending Reports</h3>
+            <div id="pending-count" class="big-number"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="../extension-config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

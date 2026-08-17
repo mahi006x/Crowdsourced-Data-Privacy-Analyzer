@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+backend/node_modules/
+
+# Environment secrets — NEVER commit these
+.env
+backend/.env
+
+# Logs
+*.log
+logs/
+backend/logs/
+
+# Build outputs
+dist/
+build/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Test coverage
+coverage/
+backend/coverage/
+
+# Debug artifacts
+debug-content.js
