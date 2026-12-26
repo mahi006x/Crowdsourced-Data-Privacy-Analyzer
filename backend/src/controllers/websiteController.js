@@ -19,6 +19,7 @@ const Review = require('../models/Review');
 const Report = require('../models/Report');
 const WebsiteAnalysis = require('../models/WebsiteAnalysis');
 const { calculateRisk } = require('../services/riskEngine');
+const { aggregateSnapshots } = require('../services/aggregate');
 const cache = require('../services/analysisCache');
 const { sendSuccess, sendError } = require('../utils/response');
 const logger = require('../utils/logger');
@@ -43,6 +44,11 @@ function extractDomain(urlStr) {
  */
 async function submitAnalysis(req, res, next) {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return sendError(res, 'Validation failed.', 400, errors.array().map((e) => e.msg));
+    }
+
     const {
       url,
       httpsEnabled,
@@ -51,21 +57,24 @@ async function submitAnalysis(req, res, next) {
       trackerCategories = {},
       securityHeaders = {},
       suspiciousSignals = [],
+      reporterId = null,
     } = req.body;
-
-    if (!url) return sendError(res, 'URL is required.', 400);
 
     const domain = extractDomain(url);
     if (!domain) return sendError(res, 'Invalid URL provided.', 400);
 
-    // Fetch current community data to include in risk calculation
-    let website = await Website.findOne({ domain });
+    // Ensure the Website document exists and read current community data
+    let website = await Website.findOneAndUpdate(
+      { domain },
+      { $setOnInsert: { domain } },
+      { upsert: true, new: true }
+    );
     const communityRating = website?.communityRating ?? null;
     const totalReports = website?.totalReports ?? 0;
     const isBlacklisted = website?.isBlacklisted ?? false;
 
-    // Calculate risk scores
-    const risk = calculateRisk({
+    // Calculate risk for this individual snapshot
+    const snapshotRisk = calculateRisk({
       httpsEnabled,
       cookieCount,
       trackerCount,
@@ -76,47 +85,73 @@ async function submitAnalysis(req, res, next) {
       isBlacklisted,
     });
 
-    // Upsert the Website document with the latest analysis
-    website = await Website.findOneAndUpdate(
-      { domain },
-      {
-        $set: {
-          domain,
-          privacyScore: risk.privacyScore,
-          riskScore: risk.riskScore,
-          riskLevel: risk.riskLevel,
-          httpsEnabled,
-          cookieCount,
-          trackerCount,
-          securityHeaders,
-          suspiciousSignals,
-          positiveSignals: risk.positiveSignals,
-          warningSignals: risk.warningSignals,
-          criticalSignals: risk.criticalSignals,
-          lastAnalyzedAt: new Date(),
-        },
-      },
-      { upsert: true, new: true }
-    );
-
-    // Store a historical analysis snapshot
+    // Store the historical analysis snapshot (never overwritten)
     await WebsiteAnalysis.create({
       websiteId: website._id,
+      reporterId: reporterId || null,
       httpsEnabled,
       cookieCount,
       trackerCount,
       trackerCategories,
       securityHeaders,
       suspiciousSignals,
-      privacyScore: risk.privacyScore,
-      riskScore: risk.riskScore,
-      riskLevel: risk.riskLevel,
+      privacyScore: snapshotRisk.privacyScore,
+      riskScore: snapshotRisk.riskScore,
+      riskLevel: snapshotRisk.riskLevel,
+      analyzedAt: new Date(),
     });
+
+    // Fetch recent snapshots and aggregate (prevents last-write-wins poisoning)
+    const recentSnapshots = await WebsiteAnalysis.find({ websiteId: website._id })
+      .sort({ analyzedAt: -1 })
+      .limit(100)
+      .lean();
+
+    const aggregated = aggregateSnapshots(recentSnapshots);
+
+    // Calculate shared risk scores from aggregated values + community data
+    const risk = calculateRisk({
+      httpsEnabled: aggregated.httpsEnabled,
+      cookieCount: aggregated.cookieCount,
+      trackerCount: aggregated.trackerCount,
+      securityHeaders: aggregated.securityHeaders,
+      suspiciousSignals: aggregated.suspiciousSignals,
+      communityRating,
+      totalReports,
+      isBlacklisted,
+    });
+
+    // Update the shared Website document with the aggregated analysis
+    website = await Website.findOneAndUpdate(
+      { _id: website._id },
+      {
+        $set: {
+          privacyScore: risk.privacyScore,
+          riskScore: risk.riskScore,
+          riskLevel: risk.riskLevel,
+          httpsEnabled: aggregated.httpsEnabled,
+          cookieCount: aggregated.cookieCount,
+          trackerCount: aggregated.trackerCount,
+          securityHeaders: aggregated.securityHeaders,
+          suspiciousSignals: aggregated.suspiciousSignals,
+          positiveSignals: risk.positiveSignals,
+          warningSignals: risk.warningSignals,
+          criticalSignals: risk.criticalSignals,
+          lastAnalyzedAt: new Date(),
+        },
+      },
+      { new: true }
+    );
 
     // Update cache with the fresh result
     cache.set(domain, website.toJSON());
 
-    logger.info('Analysis stored', { domain, riskLevel: risk.riskLevel, privacyScore: risk.privacyScore });
+    logger.info('Analysis stored', {
+      domain,
+      riskLevel: risk.riskLevel,
+      privacyScore: risk.privacyScore,
+      sampleSize: aggregated.sampleSize,
+    });
 
     return sendSuccess(res, {
       domain,

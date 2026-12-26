@@ -247,7 +247,7 @@ Risk Level:
   - Response headers are not accessible from JS
   - Dynamically-injected trackers (via `fetch()`) are not detected
 - Tracker detection matches only visible `<script src>` and `<iframe src>` attributes
-- Security headers are marked "unknown" by the extension (cannot be read client-side)
+- Security headers are not yet inspected; the extension reports them as unknown and they do not affect the score.
 - Analysis cache is in-memory — cleared on server restart (Redis recommended for production)
 - Community data can contain false positives from malicious reporters
 

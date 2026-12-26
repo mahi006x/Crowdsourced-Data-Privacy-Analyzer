@@ -53,4 +53,11 @@ const reviewLimiter = createLimiter(
   'You are submitting reviews or reports too quickly. Please wait before trying again.'
 );
 
-module.exports = { generalLimiter, authLimiter, reviewLimiter };
+// 30 analysis submissions per 10 minutes per IP
+const analyzeLimiter = createLimiter(
+  10 * 60 * 1000,
+  30,
+  'Too many analysis submissions from this IP. Please wait and try again.'
+);
+
+module.exports = { generalLimiter, authLimiter, reviewLimiter, analyzeLimiter };
