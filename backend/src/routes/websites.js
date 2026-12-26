@@ -5,13 +5,14 @@ const { submitAnalysis, getWebsite, getWebsiteReviews, getWebsiteReportSummary }
 const { submitReview, updateReview, deleteReview, markHelpful } = require('../controllers/reviewController');
 const { submitReport } = require('../controllers/reportController');
 const { authenticateUser } = require('../middleware/auth');
-const { reviewLimiter } = require('../middleware/rateLimiter');
+const { reviewLimiter, analyzeLimiter } = require('../middleware/rateLimiter');
+const { analyzeRules } = require('../validators/analyze');
 const { submitReviewRules, updateReviewRules } = require('../validators/review');
 const { submitReportRules } = require('../validators/report');
 
 // ─── Analysis Submission (no auth required — content script sends this) ───────
 // POST /api/analyze
-router.post('/analyze', submitAnalysis);
+router.post('/analyze', analyzeLimiter, analyzeRules, submitAnalysis);
 
 // ─── Website Info (public) ────────────────────────────────────────────────────
 // GET /api/websites/:domain

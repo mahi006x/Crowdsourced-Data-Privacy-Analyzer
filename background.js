@@ -114,13 +114,29 @@ async function apiFetch(path, options = {}) {
   return data;
 }
 
+// ─── Anonymous Reporter ID ────────────────────────────────────────────────────
+
+/**
+ * Return a random anonymous reporter ID stored in chrome.storage.local.
+ * Generated once; NOT linked to any user account or email.
+ */
+async function getOrCreateReporterId() {
+  const data = await chrome.storage.local.get('pa_reporter_id');
+  if (data.pa_reporter_id) return data.pa_reporter_id;
+
+  const id = crypto.randomUUID();
+  await chrome.storage.local.set({ pa_reporter_id: id });
+  return id;
+}
+
 // ─── Analysis Submission ──────────────────────────────────────────────────────
 
 async function submitAnalysis(analysisData) {
   try {
+    const reporterId = await getOrCreateReporterId();
     const result = await apiFetch('/analyze', {
       method: 'POST',
-      body: analysisData,
+      body: { ...analysisData, reporterId },
     });
 
     // Update the extension badge based on risk level

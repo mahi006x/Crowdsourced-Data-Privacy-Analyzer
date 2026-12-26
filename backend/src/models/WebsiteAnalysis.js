@@ -55,6 +55,9 @@ const websiteAnalysisSchema = new mongoose.Schema(
     riskScore: { type: Number, min: 0, max: 100 },
     riskLevel: { type: String, enum: ['LOW', 'MODERATE', 'HIGH', 'CRITICAL'] },
 
+    // Optional anonymous reporter ID (random UUID generated once by extension, not linked to any user)
+    reporterId: { type: String, default: null, trim: true, maxlength: 128 },
+
     // When this analysis was performed
     analyzedAt: { type: Date, default: Date.now },
   },
