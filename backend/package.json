@@ -24,10 +24,29 @@
   },
   "devDependencies": {
     "jest": "^29.7.0",
+    "mongodb-memory-server": "^12.1.0",
     "nodemon": "^3.1.4",
     "supertest": "^7.0.0"
   },
   "engines": {
     "node": ">=18.0.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "setupFiles": [
+      "<rootDir>/tests/setupEnv.js"
+    ],
+    "collectCoverageFrom": [
+      "app.js",
+      "src/**/*.js"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "statements": 72,
+        "branches": 60,
+        "functions": 73,
+        "lines": 74
+      }
+    }
   }
 }
