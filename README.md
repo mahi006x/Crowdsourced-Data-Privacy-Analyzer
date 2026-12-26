@@ -1,5 +1,7 @@
 # Crowdsourced Data Privacy & Website Risk Analyzer
 
+[![CI](https://github.com/mahi006x/Crowdsourced-Data-Privacy-Analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/mahi006x/Crowdsourced-Data-Privacy-Analyzer/actions/workflows/ci.yml)
+
 > A Chrome Extension that analyzes website privacy signals and aggregates community trust ratings to provide an explainable risk assessment for every website you visit.
 
 ---
@@ -57,15 +59,16 @@ A Chrome Extension that:
 ```mermaid
 graph TD
     A[User Browser] --> B[Chrome Extension - Manifest V3]
-    B --> C[content.js - Privacy Analysis]
+    B --> C[content.js - Hostname Signals]
     B --> D[Background Service Worker]
-    B --> E[Popup UI]
+    B --> E[Popup UI + Auto-Analyze Toggle]
     B --> F[Admin Panel]
-    D --> G[Express REST API - localhost:3000]
-    G --> H[MongoDB]
-    G --> I[Risk Engine]
-    G --> J[Analysis Cache]
-    G --> K[JWT Auth + RBAC]
+    D --> G[Express REST API]
+    G --> H[MongoDB - WebsiteAnalysis Snapshots]
+    H --> I[Snapshot Aggregate - Median & Majority Vote]
+    I --> J[Risk Engine]
+    J --> K[Website Shared Score & Analysis Cache]
+    G --> L[JWT Auth + RBAC]
     F --> G
 ```
 
@@ -267,17 +270,16 @@ Only minimal, hostname-level privacy signals leave your browser. Full URLs, path
 
 ---
 
-## Limitations
+## Known Limitations
 
-- **Browser security restricts** what content scripts can access:
-  - HttpOnly cookies cannot be read
-  - Response headers are not accessible from JS
-  - Dynamically-injected trackers (via `fetch()`) are not detected
-- Tracker detection matches only visible `<script src>` and `<iframe src>` attributes
-- Security headers are not yet inspected; the extension reports them as unknown and they do not affect the score.
-- Analysis cache is in-memory — cleared on server restart (Redis recommended for production)
-- Community data can contain false positives from malicious reporters
-- Clients can bypass per-reporter dedup by omitting or rotating reporterId; the IP rate limit and the 20-snapshot median reduce, but do not eliminate, score poisoning.
+- **Static tracker list:** Tracker detection matches only a static list of visible `<script src>` and `<iframe src>` patterns; dynamically-loaded or `fetch()`-based trackers are missed.
+- **Heuristic weights:** Risk score weights in `riskEngine.js` are hand-tuned heuristics, not ML-derived or threat-intelligence verdicts.
+- **Security headers not yet inspected:** Security headers are not yet inspected; the extension reports them as unknown and they do not affect the score.
+- **Browser API restrictions:** HttpOnly cookies and response headers cannot be read from content scripts.
+- **Community reports can be false positives:** Crowdsourced reports may include inaccurate or malicious submissions.
+- **`reporterId` bypass:** Clients can bypass per-reporter dedup by omitting or rotating `reporterId`; the IP rate limit and the 20-snapshot median reduce, but do not eliminate, score poisoning.
+- **In-memory cache:** Analysis cache is cleared on server restart (Redis recommended for multi-instance production).
+- **Free-tier cold starts:** When deployed on Render's free tier, the backend sleeps when idle and the first request after inactivity may take several seconds.
 
 ---
 
