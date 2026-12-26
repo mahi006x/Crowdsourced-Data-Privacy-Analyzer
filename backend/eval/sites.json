@@ -1,0 +1,305 @@
+{
+  "_note": "ALL entries below are SYNTHETIC test inputs for exercising calculateRisk. They do NOT represent real measurements or prove real-world accuracy.",
+  "sites": [
+    {
+      "domain": "clean-privacy.example",
+      "synthetic": true,
+      "expectedLevel": "LOW",
+      "input": {
+        "httpsEnabled": true,
+        "cookieCount": 2,
+        "trackerCount": 0,
+        "securityHeaders": { "csp": "present", "hsts": "present", "xFrameOptions": "present", "referrerPolicy": "present" },
+        "suspiciousSignals": [],
+        "communityRating": 4.8,
+        "totalReports": 0,
+        "isBlacklisted": false
+      }
+    },
+    {
+      "domain": "good-docs.example",
+      "synthetic": true,
+      "expectedLevel": "LOW",
+      "input": {
+        "httpsEnabled": true,
+        "cookieCount": 1,
+        "trackerCount": 0,
+        "securityHeaders": { "csp": "present", "hsts": "present", "xFrameOptions": "present", "referrerPolicy": "unknown" },
+        "suspiciousSignals": [],
+        "communityRating": 4.5,
+        "totalReports": 0,
+        "isBlacklisted": false
+      }
+    },
+    {
+      "domain": "strong-headers-1tracker.example",
+      "synthetic": true,
+      "expectedLevel": "LOW",
+      "input": {
+        "httpsEnabled": true,
+        "cookieCount": 4,
+        "trackerCount": 1,
+        "securityHeaders": { "csp": "present", "hsts": "present", "xFrameOptions": "present", "referrerPolicy": "present" },
+        "suspiciousSignals": [],
+        "communityRating": 4.2,
+        "totalReports": 0,
+        "isBlacklisted": false
+      }
+    },
+    {
+      "domain": "minimal-static.example",
+      "synthetic": true,
+      "expectedLevel": "LOW",
+      "input": {
+        "httpsEnabled": true,
+        "cookieCount": 0,
+        "trackerCount": 0,
+        "securityHeaders": { "csp": "present", "hsts": "present", "xFrameOptions": "present", "referrerPolicy": "present" },
+        "suspiciousSignals": [],
+        "communityRating": null,
+        "totalReports": 0,
+        "isBlacklisted": false
+      }
+    },
+    {
+      "domain": "basic-https-no-reviews.example",
+      "synthetic": true,
+      "expectedLevel": "MODERATE",
+      "input": {
+        "httpsEnabled": true,
+        "cookieCount": 5,
+        "trackerCount": 0,
+        "securityHeaders": { "csp": "unknown", "hsts": "unknown", "xFrameOptions": "unknown", "referrerPolicy": "unknown" },
+        "suspiciousSignals": [],
+        "communityRating": null,
+        "totalReports": 0,
+        "isBlacklisted": false
+      }
+    },
+    {
+      "domain": "blog-with-analytics.example",
+      "synthetic": true,
+      "expectedLevel": "MODERATE",
+      "input": {
+        "httpsEnabled": true,
+        "cookieCount": 8,
+        "trackerCount": 2,
+        "securityHeaders": { "csp": "unknown", "hsts": "unknown", "xFrameOptions": "unknown", "referrerPolicy": "unknown" },
+        "suspiciousSignals": [],
+        "communityRating": 4.1,
+        "totalReports": 0,
+        "isBlacklisted": false
+      }
+    },
+    {
+      "domain": "shop-few-cookies.example",
+      "synthetic": true,
+      "expectedLevel": "MODERATE",
+      "input": {
+        "httpsEnabled": true,
+        "cookieCount": 14,
+        "trackerCount": 1,
+        "securityHeaders": { "csp": "present", "hsts": "unknown", "xFrameOptions": "unknown", "referrerPolicy": "unknown" },
+        "suspiciousSignals": [],
+        "communityRating": null,
+        "totalReports": 0,
+        "isBlacklisted": false
+      }
+    },
+    {
+      "domain": "portal-moderate.example",
+      "synthetic": true,
+      "expectedLevel": "MODERATE",
+      "input": {
+        "httpsEnabled": true,
+        "cookieCount": 12,
+        "trackerCount": 2,
+        "securityHeaders": { "csp": "present", "hsts": "present", "xFrameOptions": "unknown", "referrerPolicy": "unknown" },
+        "suspiciousSignals": [],
+        "communityRating": 3.0,
+        "totalReports": 0,
+        "isBlacklisted": false
+      }
+    },
+    {
+      "domain": "news-heavy-ads.example",
+      "synthetic": true,
+      "expectedLevel": "MODERATE",
+      "input": {
+        "httpsEnabled": true,
+        "cookieCount": 25,
+        "trackerCount": 5,
+        "securityHeaders": { "csp": "unknown", "hsts": "unknown", "xFrameOptions": "unknown", "referrerPolicy": "unknown" },
+        "suspiciousSignals": [],
+        "communityRating": null,
+        "totalReports": 0,
+        "isBlacklisted": false
+      }
+    },
+    {
+      "domain": "ad-network-page.example",
+      "synthetic": true,
+      "expectedLevel": "HIGH",
+      "input": {
+        "httpsEnabled": true,
+        "cookieCount": 22,
+        "trackerCount": 4,
+        "securityHeaders": { "csp": "unknown", "hsts": "unknown", "xFrameOptions": "unknown", "referrerPolicy": "unknown" },
+        "suspiciousSignals": [],
+        "communityRating": null,
+        "totalReports": 0,
+        "isBlacklisted": false
+      }
+    },
+    {
+      "domain": "tracker-heavy-social.example",
+      "synthetic": true,
+      "expectedLevel": "HIGH",
+      "input": {
+        "httpsEnabled": true,
+        "cookieCount": 18,
+        "trackerCount": 6,
+        "securityHeaders": { "csp": "unknown", "hsts": "unknown", "xFrameOptions": "unknown", "referrerPolicy": "unknown" },
+        "suspiciousSignals": [],
+        "communityRating": 3.2,
+        "totalReports": 0,
+        "isBlacklisted": false
+      }
+    },
+    {
+      "domain": "mixed-reputation.example",
+      "synthetic": true,
+      "expectedLevel": "HIGH",
+      "input": {
+        "httpsEnabled": true,
+        "cookieCount": 10,
+        "trackerCount": 3,
+        "securityHeaders": { "csp": "unknown", "hsts": "unknown", "xFrameOptions": "unknown", "referrerPolicy": "unknown" },
+        "suspiciousSignals": ["Suspicious TLD (.xyz)"],
+        "communityRating": 3.0,
+        "totalReports": 0,
+        "isBlacklisted": false
+      }
+    },
+    {
+      "domain": "untrusted-login.example",
+      "synthetic": true,
+      "expectedLevel": "HIGH",
+      "input": {
+        "httpsEnabled": true,
+        "cookieCount": 6,
+        "trackerCount": 1,
+        "securityHeaders": { "csp": "unknown", "hsts": "unknown", "xFrameOptions": "unknown", "referrerPolicy": "unknown" },
+        "suspiciousSignals": ["Deceptive keyword in domain name"],
+        "communityRating": 2.5,
+        "totalReports": 1,
+        "isBlacklisted": false
+      }
+    },
+    {
+      "domain": "plain-http-blog.example",
+      "synthetic": true,
+      "expectedLevel": "CRITICAL",
+      "input": {
+        "httpsEnabled": false,
+        "cookieCount": 4,
+        "trackerCount": 0,
+        "securityHeaders": { "csp": "unknown", "hsts": "unknown", "xFrameOptions": "unknown", "referrerPolicy": "unknown" },
+        "suspiciousSignals": [],
+        "communityRating": null,
+        "totalReports": 0,
+        "isBlacklisted": false
+      }
+    },
+    {
+      "domain": "http-with-trackers.example",
+      "synthetic": true,
+      "expectedLevel": "CRITICAL",
+      "input": {
+        "httpsEnabled": false,
+        "cookieCount": 15,
+        "trackerCount": 4,
+        "securityHeaders": { "csp": "unknown", "hsts": "unknown", "xFrameOptions": "unknown", "referrerPolicy": "unknown" },
+        "suspiciousSignals": [],
+        "communityRating": null,
+        "totalReports": 0,
+        "isBlacklisted": false
+      }
+    },
+    {
+      "domain": "ip-host-suspicious.example",
+      "synthetic": true,
+      "expectedLevel": "CRITICAL",
+      "input": {
+        "httpsEnabled": false,
+        "cookieCount": 2,
+        "trackerCount": 1,
+        "securityHeaders": { "csp": "unknown", "hsts": "unknown", "xFrameOptions": "unknown", "referrerPolicy": "unknown" },
+        "suspiciousSignals": ["IP address used as hostname", "Deceptive keyword in domain name"],
+        "communityRating": null,
+        "totalReports": 0,
+        "isBlacklisted": false
+      }
+    },
+    {
+      "domain": "low-rating-many-reports.example",
+      "synthetic": true,
+      "expectedLevel": "CRITICAL",
+      "input": {
+        "httpsEnabled": true,
+        "cookieCount": 10,
+        "trackerCount": 3,
+        "securityHeaders": { "csp": "unknown", "hsts": "unknown", "xFrameOptions": "unknown", "referrerPolicy": "unknown" },
+        "suspiciousSignals": [],
+        "communityRating": 1.2,
+        "totalReports": 4,
+        "isBlacklisted": false
+      }
+    },
+    {
+      "domain": "max-tracking-no-reviews.example",
+      "synthetic": true,
+      "expectedLevel": "CRITICAL",
+      "input": {
+        "httpsEnabled": true,
+        "cookieCount": 30,
+        "trackerCount": 9,
+        "securityHeaders": { "csp": "unknown", "hsts": "unknown", "xFrameOptions": "unknown", "referrerPolicy": "unknown" },
+        "suspiciousSignals": ["Suspicious TLD (.click)"],
+        "communityRating": null,
+        "totalReports": 1,
+        "isBlacklisted": false
+      }
+    },
+    {
+      "domain": "reported-typosquat.example",
+      "synthetic": true,
+      "expectedLevel": "CRITICAL",
+      "input": {
+        "httpsEnabled": true,
+        "cookieCount": 3,
+        "trackerCount": 1,
+        "securityHeaders": { "csp": "unknown", "hsts": "unknown", "xFrameOptions": "unknown", "referrerPolicy": "unknown" },
+        "suspiciousSignals": ["Possible typosquatting of a well-known brand", "Suspicious TLD (.top)"],
+        "communityRating": 1.5,
+        "totalReports": 3,
+        "isBlacklisted": false
+      }
+    },
+    {
+      "domain": "admin-blacklisted.example",
+      "synthetic": true,
+      "expectedLevel": "CRITICAL",
+      "input": {
+        "httpsEnabled": true,
+        "cookieCount": 0,
+        "trackerCount": 0,
+        "securityHeaders": { "csp": "present", "hsts": "present", "xFrameOptions": "present", "referrerPolicy": "present" },
+        "suspiciousSignals": [],
+        "communityRating": 5.0,
+        "totalReports": 0,
+        "isBlacklisted": true
+      }
+    }
+  ]
+}
