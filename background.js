@@ -80,9 +80,23 @@ async function handleMessage(message, sender) {
       await chrome.storage.local.remove(['pa_token', 'pa_user']);
       return { success: true };
 
+    case 'GET_AUTO_ANALYZE': {
+      const data = await chrome.storage.local.get('pa_auto_analyze');
+      return { success: true, enabled: data.pa_auto_analyze !== false };
+    }
+
+    case 'SET_AUTO_ANALYZE':
+      await chrome.storage.local.set({ pa_auto_analyze: Boolean(payload.enabled) });
+      return { success: true, enabled: Boolean(payload.enabled) };
+
     default:
       return { success: false, message: `Unknown message type: ${type}` };
   }
+}
+
+async function isAutoAnalyzeEnabled() {
+  const data = await chrome.storage.local.get('pa_auto_analyze');
+  return data.pa_auto_analyze !== false;
 }
 
 // ─── API Helpers ──────────────────────────────────────────────────────────────
@@ -133,6 +147,10 @@ async function getOrCreateReporterId() {
 
 async function submitAnalysis(analysisData) {
   try {
+    if (!(await isAutoAnalyzeEnabled())) {
+      return { success: false, message: 'Automatic analysis is paused.' };
+    }
+
     const reporterId = await getOrCreateReporterId();
     const result = await apiFetch('/analyze', {
       method: 'POST',
@@ -153,6 +171,10 @@ async function submitAnalysis(analysisData) {
 // ─── Website Status (for link badges) ────────────────────────────────────────
 
 async function getWebsiteStatus(domain) {
+  if (!(await isAutoAnalyzeEnabled())) {
+    return { success: false, message: 'Automatic analysis is paused.' };
+  }
+
   // Check cache first
   const cached = websiteCache.get(domain);
   if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {

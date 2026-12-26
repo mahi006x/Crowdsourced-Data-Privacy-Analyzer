@@ -42,6 +42,21 @@ if (SKIP_PROTOCOLS.includes(protocol) || SKIP_HOSTS.includes(hostname)) {
 
 async function initAnalysis() {
   try {
+    // Respect user's "Analyze automatically" toggle (default ON)
+    const setting = await new Promise((resolve) => {
+      chrome.storage.local.get(['pa_auto_analyze'], (result) => {
+        if (chrome.runtime.lastError) {
+          resolve({ pa_auto_analyze: true });
+          return;
+        }
+        resolve(result || {});
+      });
+    });
+
+    if (setting.pa_auto_analyze === false) {
+      return;
+    }
+
     const analysisData = collectAnalysisData();
 
     // Send data to background service worker for API submission
@@ -73,10 +88,10 @@ async function initAnalysis() {
 
 /**
  * Collect all privacy signals that are accessible from the page context.
+ * Only the hostname is included — never the full URL, path, or query string.
  * @returns {object} Analysis payload to send to the backend
  */
 function collectAnalysisData() {
-  const url = window.location.href;
   const currentHostname = window.location.hostname;
 
   // 1. HTTPS check
@@ -105,7 +120,7 @@ function collectAnalysisData() {
   };
 
   return {
-    url,
+    hostname: currentHostname,
     httpsEnabled,
     cookieCount,
     trackerCount,

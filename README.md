@@ -240,6 +240,33 @@ Risk Level:
 
 ---
 
+## What Data We Collect
+
+Only minimal, hostname-level privacy signals leave your browser. Full URLs, paths, query strings, cookie values, and browsing history tied to your account are **never** sent by the extension's automatic analysis. You can pause automatic sending at any time with the **Analyze automatically** toggle in the popup.
+
+| Field | Sent to Server | Purpose |
+|---|---|---|
+| `hostname` | Yes (e.g. `example.com`) | Identify the website domain to store/fetch its shared risk score (no path or query string) |
+| `httpsEnabled` | Yes | Check whether the connection uses HTTPS |
+| `cookieCount` | Yes | Count of JS-accessible first-party cookies (names and values are not read or sent) |
+| `trackerCount` | Yes | Count of matched `<script src>` / `<iframe src>` tracker patterns |
+| `trackerCategories` | Yes | Per-category counts (analytics, advertising, social, fingerprinting, marketing) |
+| `securityHeaders` | Yes (currently all `unknown`) | Placeholder for response security header statuses; does not currently affect the score |
+| `suspiciousSignals` | Yes | Hostname-only heuristic flags (e.g. suspicious TLD, IP hostname, punycode) |
+| `reporterId` | Yes (anonymous UUID) | Random ID stored in `chrome.storage.local` to cap per-reporter duplicates in aggregation; never linked to user email/account |
+| Full URL / path / query string | No | Never sent by the extension during automatic analysis or status lookups |
+| Cookie names & values | No | Never sent; only the count is calculated locally |
+| JWT & user account | Only when logged in | Sent as `Authorization: Bearer <token>` only for authenticated actions (reviews, reports, admin) |
+
+### Why `manifest.json` Requests These Permissions
+
+- `storage`: Stores your JWT session, anonymous `reporterId`, and the **Analyze automatically** toggle locally in `chrome.storage.local`.
+- `tabs`: Reads the active tab's hostname when you open the popup and updates the toolbar badge when you switch tabs.
+- `activeTab`: Allows the popup to interact with the currently active tab when clicked.
+- `<all_urls>` (`host_permissions`): Needed so the content script runs on websites you visit and the background service worker can call the configured backend API. (`scripting` was removed because it is unused.)
+
+---
+
 ## Limitations
 
 - **Browser security restricts** what content scripts can access:
@@ -250,6 +277,7 @@ Risk Level:
 - Security headers are not yet inspected; the extension reports them as unknown and they do not affect the score.
 - Analysis cache is in-memory — cleared on server restart (Redis recommended for production)
 - Community data can contain false positives from malicious reporters
+- Clients can bypass per-reporter dedup by omitting or rotating reporterId; the IP rate limit and the 20-snapshot median reduce, but do not eliminate, score poisoning.
 
 ---
 

@@ -78,6 +78,19 @@ body {
 }
 
 /* ── Site Info ───────────────────────────────────────────── */
+.auto-analyze-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.auto-analyze-toggle input[type="checkbox"] {
+  accent-color: var(--primary);
+  cursor: pointer;
+}
 .site-info {
   padding: 8px 16px 6px;
   background: var(--surface);

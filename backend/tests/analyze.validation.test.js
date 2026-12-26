@@ -60,7 +60,24 @@ describe('POST /api/analyze validator', () => {
     expect(res.body.success).toBe(true);
   });
 
-  test('rejects missing url or invalid protocol', async () => {
+  test('accepts a valid hostname-only payload', async () => {
+    const { url, ...rest } = VALID_PAYLOAD;
+    const res = await request(app)
+      .post('/api/analyze')
+      .send({ ...rest, hostname: 'example.com' });
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+  });
+
+  test('rejects hostname with protocol, path, or query string', async () => {
+    const { url, ...rest } = VALID_PAYLOAD;
+    const res = await request(app)
+      .post('/api/analyze')
+      .send({ ...rest, hostname: 'https://example.com/secret?token=abc' });
+    expect(res.status).toBe(400);
+  });
+
+  test('rejects payload missing both hostname and url', async () => {
     const missing = await request(app)
       .post('/api/analyze')
       .send({ ...VALID_PAYLOAD, url: undefined });

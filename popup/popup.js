@@ -39,10 +39,21 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     document.getElementById('site-domain').textContent = currentDomain;
 
-    // 2. Get stored auth
-    const authData = await sendToBackground('GET_TOKEN', {});
+    // 2. Get stored auth and auto-analyze preference
+    const [authData, autoSetting] = await Promise.all([
+      sendToBackground('GET_TOKEN', {}),
+      sendToBackground('GET_AUTO_ANALYZE', {}),
+    ]);
     currentToken = authData.token;
     currentUser  = authData.user;
+
+    const autoCheckbox = document.getElementById('auto-analyze-checkbox');
+    if (autoCheckbox) {
+      autoCheckbox.checked = autoSetting.enabled !== false;
+      autoCheckbox.addEventListener('change', async () => {
+        await sendToBackground('SET_AUTO_ANALYZE', { enabled: autoCheckbox.checked });
+      });
+    }
 
     updateUserBadge(currentUser);
     updateReviewPanel(currentUser);
