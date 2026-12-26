@@ -12,8 +12,21 @@ function isPlainObject(value) {
 }
 
 const analyzeRules = [
+  body('hostname')
+    .optional()
+    .isString().withMessage('hostname must be a string.')
+    .trim()
+    .notEmpty().withMessage('hostname cannot be empty.')
+    .isLength({ max: 253 }).withMessage('hostname must be at most 253 characters.')
+    .custom((value) => {
+      if (/[\/?#\s:@]/.test(value)) {
+        throw new Error('hostname must not include protocol, path, or query string.');
+      }
+      return true;
+    }),
+
   body('url')
-    .notEmpty().withMessage('URL is required.')
+    .optional()
     .isString().withMessage('URL must be a string.')
     .isLength({ max: 2048 }).withMessage('URL must be at most 2048 characters.')
     .custom((value) => {
@@ -28,6 +41,13 @@ const analyzeRules = [
         throw new Error('Invalid URL provided.');
       }
     }),
+
+  body().custom((value) => {
+    if (!value || (!value.hostname && !value.url)) {
+      throw new Error('hostname or url is required.');
+    }
+    return true;
+  }),
 
   body('httpsEnabled')
     .exists({ checkNull: true }).withMessage('httpsEnabled is required.')

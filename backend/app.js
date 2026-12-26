@@ -40,11 +40,25 @@ app.use(helmet({
 }));
 
 // ── 2. CORS ──────────────────────────────────────────────────────────────────
-// Chrome extension pages have a chrome-extension:// origin.
-// We allow all origins here because the extension ID varies per installation.
-// Sensitive endpoints are protected by JWT, not by CORS alone.
+// In development, CLIENT_ORIGIN=* allows all origins for easy local testing.
+// In production, restrict CORS to explicit origins in CLIENT_ORIGIN
+// (comma-separated, e.g. chrome-extension://<your-extension-id>).
+const allowedOrigins = clientOrigin === '*'
+  ? []
+  : clientOrigin.split(',').map((o) => o.trim()).filter(Boolean);
+
 app.use(cors({
-  origin: clientOrigin === '*' ? true : clientOrigin,
+  origin(origin, callback) {
+    // Allow non-browser requests with no Origin header (e.g. curl, health checks)
+    if (!origin) return callback(null, true);
+    if (nodeEnv !== 'production' && clientOrigin === '*') {
+      return callback(null, true);
+    }
+    if (allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(null, false);
+  },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 }));

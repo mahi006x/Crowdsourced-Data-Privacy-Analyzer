@@ -50,6 +50,7 @@ async function submitAnalysis(req, res, next) {
     }
 
     const {
+      hostname,
       url,
       httpsEnabled,
       cookieCount = 0,
@@ -60,8 +61,10 @@ async function submitAnalysis(req, res, next) {
       reporterId = null,
     } = req.body;
 
-    const domain = extractDomain(url);
-    if (!domain) return sendError(res, 'Invalid URL provided.', 400);
+    const domain = hostname
+      ? hostname.trim().toLowerCase().replace(/^www\./, '')
+      : extractDomain(url);
+    if (!domain) return sendError(res, 'Invalid hostname or URL provided.', 400);
 
     // Ensure the Website document exists and read current community data
     let website = await Website.findOneAndUpdate(
