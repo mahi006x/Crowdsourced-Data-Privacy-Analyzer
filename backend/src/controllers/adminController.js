@@ -15,6 +15,7 @@
 const Website = require('../models/Website');
 const Review = require('../models/Review');
 const Report = require('../models/Report');
+const { validationResult } = require('express-validator');
 const User = require('../models/User');
 const cache = require('../services/analysisCache');
 const { sendSuccess, sendError } = require('../utils/response');
@@ -87,6 +88,11 @@ async function getReports(req, res, next) {
  */
 async function updateReport(req, res, next) {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return sendError(res, 'Validation failed.', 400, errors.array().map((e) => e.msg));
+    }
+
     const { status, adminNote } = req.body;
     const validStatuses = ['PENDING', 'REVIEWED', 'RESOLVED', 'REJECTED'];
     if (status && !validStatuses.includes(status)) {
@@ -228,6 +234,11 @@ async function getWebsites(req, res, next) {
  */
 async function updateWebsite(req, res, next) {
   try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return sendError(res, 'Validation failed.', 400, errors.array().map((e) => e.msg));
+    }
+
     const { isBlacklisted, blacklistReason, isRisky, riskyReason } = req.body;
 
     const update = {};

@@ -8,6 +8,7 @@ This guide covers deploying the API service only. **Do not commit real secrets**
 2. Create a database user with read/write access to your database.
 3. Under **Network Access**, allow connections from your Render service (or `0.0.0.0/0` if using dynamic egress IPs on the free tier).
 4. Copy the connection string (`mongodb+srv://...`) for `MONGODB_URI`.
+   > **Database name required:** Include an explicit database name between the host and `?`, for example `mongodb+srv://<user>:<password>@<host>/<database-name>?retryWrites=true&w=majority`, and ensure the Atlas database user has read/write permission on that same database. Otherwise the app defaults to the `test` database and fails with `"user is not allowed to do action [find] on [test.websites]"`.
 
 ## 2. Render Web Service Setup
 

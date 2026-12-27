@@ -14,6 +14,7 @@ const {
 } = require('../controllers/adminController');
 
 const { authenticateUser, requireRole } = require('../middleware/auth');
+const { updateReportRules, updateWebsiteRules } = require('../validators/admin');
 
 // All admin routes require authentication AND the ADMIN role
 // Apply both middleware to the entire admin router at once
@@ -24,7 +25,7 @@ router.get('/statistics', getStatistics);
 
 // Reports management
 router.get('/reports', getReports);
-router.patch('/reports/:id', updateReport);
+router.patch('/reports/:id', updateReportRules, updateReport);
 router.delete('/reports/:id', deleteReport);
 
 // Reviews management
@@ -33,7 +34,7 @@ router.delete('/reviews/:id', removeReview);
 
 // Websites management
 router.get('/websites', getWebsites);
-router.patch('/websites/:id', updateWebsite);
+router.patch('/websites/:id', updateWebsiteRules, updateWebsite);
 
 // Analytics insights
 router.get('/insights', getInsights);

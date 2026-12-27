@@ -178,6 +178,7 @@ MONGODB_URI=mongodb+srv://username:password@cluster0.xxxxx.mongodb.net/privacy-a
 
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
+| POST | `/api/websites/lookup` | None | Batch lookup (`{ domains: [up to 20 hostnames] }`); returns only known records |
 | GET | `/api/websites/:domain` | None | Get website data + risk score |
 | GET | `/api/websites/:domain/reviews` | None | Get reviews |
 | GET | `/api/websites/:domain/reports/summary` | None | Get report count |
@@ -230,12 +231,12 @@ Risk Level:
 | Measure | Implementation |
 |---|---|
 | Password hashing | bcryptjs, 12 salt rounds |
-| Authentication | JWT, 7-day expiry |
+| Authentication | JWT, 1-day expiry |
 | Authorization | RBAC middleware (`requireRole('ADMIN')`) |
 | CORS | Configured via `CLIENT_ORIGIN` env var |
 | Security headers | Helmet.js |
-| Rate limiting | 100 req/15min global, 10/15min auth, 5/10min reviews |
-| Input validation | express-validator on all POST/PATCH endpoints |
+| Rate limiting | 100 req/15min global, 10/15min auth, 5/10min reviews, 30/10min analyze, 60/10min lookup |
+| Input validation | express-validator on all POST/PATCH endpoints (including admin PATCH routes) |
 | Request size limit | 10KB body limit |
 | Error messages | Generic messages in production (no stack traces) |
 | SQL/NoSQL injection | Mongoose parameterized queries |
