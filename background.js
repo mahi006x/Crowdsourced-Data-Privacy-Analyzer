@@ -67,6 +67,9 @@ async function handleMessage(message, sender) {
     case 'GET_WEBSITE_STATUS':
       return await getWebsiteStatus(payload.domain);
 
+    case 'LOOKUP_WEBSITES':
+      return await lookupWebsites(payload.domains);
+
     case 'SET_TOKEN':
       await chrome.storage.local.set({ pa_token: payload.token, pa_user: payload.user });
       return { success: true };
@@ -193,6 +196,62 @@ async function getWebsiteStatus(domain) {
       websiteCache.set(domain, { data: null, timestamp: Date.now() });
       return { success: true, data: null };
     }
+    return { success: false, message: err.message };
+  }
+}
+
+// ─── Batch Website Lookup (for link badges) ──────────────────────────────────
+
+async function lookupWebsites(domains) {
+  if (!(await isAutoAnalyzeEnabled())) {
+    return { success: false, message: 'Automatic analysis is paused.' };
+  }
+
+  if (!Array.isArray(domains) || domains.length === 0) {
+    return { success: true, data: {} };
+  }
+
+  const normalized = [
+    ...new Set(
+      domains
+        .filter((d) => typeof d === 'string' && d.trim())
+        .map((d) => d.trim().toLowerCase().replace(/^www\./, ''))
+    ),
+  ].slice(0, 20);
+
+  const results = {};
+  const uncached = [];
+
+  for (const domain of normalized) {
+    const cached = websiteCache.get(domain);
+    if (cached && Date.now() - cached.timestamp < CACHE_TTL_MS) {
+      if (cached.data) results[domain] = cached.data;
+    } else {
+      uncached.push(domain);
+    }
+  }
+
+  if (uncached.length === 0) {
+    return { success: true, data: results };
+  }
+
+  try {
+    const response = await apiFetch('/websites/lookup', {
+      method: 'POST',
+      body: { domains: uncached },
+    });
+
+    const fetched = response.data?.results || {};
+    const now = Date.now();
+
+    for (const domain of uncached) {
+      const record = fetched[domain] || null;
+      websiteCache.set(domain, { data: record, timestamp: now });
+      if (record) results[domain] = record;
+    }
+
+    return { success: true, data: results };
+  } catch (err) {
     return { success: false, message: err.message };
   }
 }

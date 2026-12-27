@@ -304,6 +304,13 @@ function showRiskToast(data) {
 
 // Cache to avoid re-fetching the same domain repeatedly
 const domainBadgeCache = new Map();
+// Track domains currently being looked up so none is requested twice
+const inFlightDomains = new Set();
+// Map of domain -> pending link elements waiting for batch lookup response
+const pendingLinksByDomain = new Map();
+// Cap total unique external domains looked up per page load
+const MAX_LINK_DOMAINS = 20;
+let lookedUpDomainsCount = 0;
 
 /**
  * Inject subtle risk badges next to links that have community scores.
@@ -324,6 +331,7 @@ function scheduleLinkBadgeInjection() {
 
 async function injectLinkBadges() {
   const links = document.querySelectorAll('a[href]:not([data-pa-checked])');
+  const domainsToFetch = [];
 
   for (const link of links) {
     // Mark as checked so we don't re-process it
@@ -340,27 +348,68 @@ async function injectLinkBadges() {
       continue;
     }
 
-    // Check cache before making any network request
+    // Already resolved — inject immediately if known
     if (domainBadgeCache.has(domain)) {
       const cached = domainBadgeCache.get(domain);
       if (cached) injectBadgeOnLink(link, cached);
       continue;
     }
 
-    // Fetch from background service worker (avoids direct fetch from page context)
-    chrome.runtime.sendMessage(
-      { type: 'GET_WEBSITE_STATUS', payload: { domain } },
-      (response) => {
-        if (chrome.runtime.lastError) return;
-        if (response && response.success && response.data) {
-          domainBadgeCache.set(domain, response.data);
-          injectBadgeOnLink(link, response.data);
-        } else {
-          domainBadgeCache.set(domain, null); // Cache miss to prevent retries
+    // Queue link element for this domain while lookup is pending
+    if (!pendingLinksByDomain.has(domain)) {
+      pendingLinksByDomain.set(domain, []);
+    }
+    pendingLinksByDomain.get(domain).push(link);
+
+    // Skip if already in-flight or already queued in this batch
+    if (inFlightDomains.has(domain) || domainsToFetch.includes(domain)) {
+      continue;
+    }
+
+    // Respect per-page cap of 20 unique external domains
+    if (lookedUpDomainsCount + domainsToFetch.length >= MAX_LINK_DOMAINS) {
+      continue;
+    }
+
+    domainsToFetch.push(domain);
+  }
+
+  if (domainsToFetch.length === 0) return;
+
+  for (const domain of domainsToFetch) {
+    inFlightDomains.add(domain);
+  }
+  lookedUpDomainsCount += domainsToFetch.length;
+
+  // Send ONE batch lookup request per pass
+  chrome.runtime.sendMessage(
+    { type: 'LOOKUP_WEBSITES', payload: { domains: domainsToFetch } },
+    (response) => {
+      if (chrome.runtime.lastError) {
+        for (const domain of domainsToFetch) {
+          inFlightDomains.delete(domain);
+        }
+        return;
+      }
+
+      const results = (response && response.success && response.data) ? response.data : {};
+
+      for (const domain of domainsToFetch) {
+        inFlightDomains.delete(domain);
+        const data = results[domain] || null;
+        domainBadgeCache.set(domain, data);
+
+        const waitingLinks = pendingLinksByDomain.get(domain) || [];
+        pendingLinksByDomain.delete(domain);
+
+        if (data) {
+          for (const waitingLink of waitingLinks) {
+            injectBadgeOnLink(waitingLink, data);
+          }
         }
       }
-    );
-  }
+    }
+  );
 }
 
 /**

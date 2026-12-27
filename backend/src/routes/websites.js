@@ -1,18 +1,23 @@
 const express = require('express');
 const router = express.Router();
 
-const { submitAnalysis, getWebsite, getWebsiteReviews, getWebsiteReportSummary } = require('../controllers/websiteController');
+const { submitAnalysis, lookupWebsites, getWebsite, getWebsiteReviews, getWebsiteReportSummary } = require('../controllers/websiteController');
 const { submitReview, updateReview, deleteReview, markHelpful } = require('../controllers/reviewController');
 const { submitReport } = require('../controllers/reportController');
 const { authenticateUser } = require('../middleware/auth');
-const { reviewLimiter, analyzeLimiter } = require('../middleware/rateLimiter');
+const { reviewLimiter, analyzeLimiter, lookupLimiter } = require('../middleware/rateLimiter');
 const { analyzeRules } = require('../validators/analyze');
+const { lookupRules } = require('../validators/lookup');
 const { submitReviewRules, updateReviewRules } = require('../validators/review');
 const { submitReportRules } = require('../validators/report');
 
 // ─── Analysis Submission (no auth required — content script sends this) ───────
 // POST /api/analyze
 router.post('/analyze', analyzeLimiter, analyzeRules, submitAnalysis);
+
+// ─── Batch Website Lookup (public, for link badges) ───────────────────────────
+// POST /api/websites/lookup
+router.post('/websites/lookup', lookupLimiter, lookupRules, lookupWebsites);
 
 // ─── Website Info (public) ────────────────────────────────────────────────────
 // GET /api/websites/:domain

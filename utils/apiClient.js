@@ -11,7 +11,9 @@
  *   OR: import from this file in service worker context.
  */
 
-const API_BASE = 'http://localhost:3000/api';
+const API_BASE = (typeof EXTENSION_CONFIG !== 'undefined')
+  ? EXTENSION_CONFIG.API_BASE
+  : 'https://security-analyzer-api-jti9.onrender.com/api';
 
 /**
  * Wrapper around fetch() that:

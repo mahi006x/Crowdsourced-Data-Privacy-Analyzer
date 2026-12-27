@@ -257,6 +257,7 @@ Only minimal, hostname-level privacy signals leave your browser. Full URLs, path
 | `securityHeaders` | Yes (currently all `unknown`) | Placeholder for response security header statuses; does not currently affect the score |
 | `suspiciousSignals` | Yes | Hostname-only heuristic flags (e.g. suspicious TLD, IP hostname, punycode) |
 | `reporterId` | Yes (anonymous UUID) | Random ID stored in `chrome.storage.local` to cap per-reporter duplicates in aggregation; never linked to user email/account |
+| External link hostnames (`domains`) | Yes (up to 20 unique hostnames per page load, in one `POST /api/websites/lookup` request) | Fetch minimal risk badges (`riskLevel`, `privacyScore`, `communityRating`) for external links; completely off when **Analyze automatically** is toggled off |
 | Full URL / path / query string | No | Never sent by the extension during automatic analysis or status lookups |
 | Cookie names & values | No | Never sent; only the count is calculated locally |
 | JWT & user account | Only when logged in | Sent as `Authorization: Bearer <token>` only for authenticated actions (reviews, reports, admin) |

@@ -13,7 +13,7 @@
  */
 
 // API base URL — set by extension-config.js loaded before this script
-const API_BASE = window.EXTENSION_CONFIG ? window.EXTENSION_CONFIG.API_BASE : 'http://localhost:3000/api';
+const API_BASE = (typeof EXTENSION_CONFIG !== 'undefined') ? EXTENSION_CONFIG.API_BASE : 'https://security-analyzer-api-jti9.onrender.com/api';
 
 // ─── Startup ──────────────────────────────────────────────────────────────────
 
@@ -439,7 +439,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const res  = await fetch(`${API_BASE}${path}`, { headers });
     const data = await res.json();
-    if (!res.ok) throw Object.assign(new Error(data.message || 'Request failed'), { status: res.status });
+    if (!res.ok) {
+      const msg = (Array.isArray(data.errors) && data.errors.length > 0)
+        ? data.errors[0]
+        : (data.message || 'Request failed');
+      throw Object.assign(new Error(msg), { status: res.status });
+    }
     return data;
   }
 
@@ -453,7 +458,12 @@ document.addEventListener('DOMContentLoaded', async () => {
       body: JSON.stringify(body),
     });
     const data = await res.json();
-    if (!res.ok) throw Object.assign(new Error(data.message || 'Request failed'), { status: res.status });
+    if (!res.ok) {
+      const msg = (Array.isArray(data.errors) && data.errors.length > 0)
+        ? data.errors[0]
+        : (data.message || 'Request failed');
+      throw Object.assign(new Error(msg), { status: res.status });
+    }
     return data;
   }
 

@@ -9,7 +9,7 @@
  */
 
 // API base URL — set by extension-config.js loaded before this script
-const API_BASE = window.EXTENSION_CONFIG ? window.EXTENSION_CONFIG.API_BASE : 'http://localhost:3000/api';
+const API_BASE = (typeof EXTENSION_CONFIG !== 'undefined') ? EXTENSION_CONFIG.API_BASE : 'https://security-analyzer-api-jti9.onrender.com/api';
 
 let adminToken = null;
 let adminUser  = null;
