@@ -60,4 +60,11 @@ const analyzeLimiter = createLimiter(
   'Too many analysis submissions from this IP. Please wait and try again.'
 );
 
-module.exports = { generalLimiter, authLimiter, reviewLimiter, analyzeLimiter };
+// 60 batch website lookups per 10 minutes per IP
+const lookupLimiter = createLimiter(
+  10 * 60 * 1000,
+  60,
+  'Too many website lookups from this IP. Please wait and try again.'
+);
+
+module.exports = { generalLimiter, authLimiter, reviewLimiter, analyzeLimiter, lookupLimiter };

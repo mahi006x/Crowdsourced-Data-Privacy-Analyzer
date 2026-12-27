@@ -261,4 +261,41 @@ async function getWebsiteReportSummary(req, res, next) {
   }
 }
 
-module.exports = { submitAnalysis, getWebsite, getWebsiteReviews, getWebsiteReportSummary };
+/**
+ * POST /api/websites/lookup
+ * Batch lookup for link badges (max 20 hostnames per request).
+ * Returns only known Website records with minimal fields.
+ */
+async function lookupWebsites(req, res, next) {
+  try {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return sendError(res, 'Validation failed.', 400, errors.array().map((e) => e.msg));
+    }
+
+    const uniqueDomains = [
+      ...new Set(
+        req.body.domains.map((d) => d.trim().toLowerCase().replace(/^www\./, ''))
+      ),
+    ];
+
+    const sites = await Website.find({ domain: { $in: uniqueDomains } })
+      .select('domain riskLevel privacyScore communityRating')
+      .lean();
+
+    const results = {};
+    for (const site of sites) {
+      results[site.domain] = {
+        riskLevel: site.riskLevel,
+        privacyScore: site.privacyScore,
+        communityRating: site.communityRating,
+      };
+    }
+
+    return sendSuccess(res, { results });
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { submitAnalysis, lookupWebsites, getWebsite, getWebsiteReviews, getWebsiteReportSummary };
