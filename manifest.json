@@ -26,16 +26,12 @@
     }
   },
 
-  "content_scripts": [
+    "content_scripts": [
     {
       "matches": ["http://*/*", "https://*/*"],
       "js": ["content.js"],
       "css": ["styles/content.css"],
-      "run_at": "document_idle",
-      "exclude_matches": [
-        "chrome://*/*",
-        "chrome-extension://*/*"
-      ]
+      "run_at": "document_idle"
     }
   ],
 
