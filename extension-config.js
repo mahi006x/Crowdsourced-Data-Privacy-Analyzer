@@ -14,5 +14,5 @@
 
 // ⬇️  Change this one URL when deploying to production
 const EXTENSION_CONFIG = {
-  API_BASE: 'http://localhost:3000/api',
+  API_BASE: 'https://security-analyzer-api-jti9.onrender.com/api',
 };
